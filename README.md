@@ -4,7 +4,7 @@ Cellenium Playwright is an experimental Python browser-automation toolkit built 
 
 The repository also contains **TestFlow**, a set of Claude Code skills that turns product requirements and technical specifications into traceable pytest tests, validated UI locators, execution evidence, and a test-quality verdict.
 
-> **Status:** active development. The browser and locator layers are usable, but the checked-in vision test is still a scaffold and does not currently pass. Install it from PyPI with `pip install cellenium` (or `uv add cellenium`), then run `playwright install chromium`. Configuration (`.env`, `credentials.json`) is read from your project's working directory.
+> **Status:** active development. The browser and locator layers are usable, but the checked-in vision test is still a scaffold and does not currently pass. Install it from PyPI with `pip install cellenium` (or `uv add cellenium`), then run `playwright install chromium`. The CrewAI vision components are an optional extra: `pip install "cellenium[vision]"` (or `uv add "cellenium[vision]"`). The base install does not depend on CrewAI, so it works with any `openai` or `pydantic` version. The `vision` extra needs CrewAI 1.15 or later, which requires `openai<3` and `pydantic<2.13` and does not support Python 3.14; if your project needs newer versions, install the extra in a separate environment. Configuration (`.env`, `credentials.json`) is read from your project's working directory.
 
 ## Features
 
@@ -13,12 +13,12 @@ The repository also contains **TestFlow**, a set of Claude Code skills that turn
 - Page Object Model data read directly from Google Sheets at runtime.
 - Locator strategies for name, XPath, ID, CSS, class name, link text, and tag name.
 - Structured image-analysis components built with CrewAI and Pydantic.
-- Parallel pytest execution in CI on Python 3.13 and 3.14.
+- Parallel pytest execution in CI on Python 3.11 through 3.14.
 - Optional TestFlow skills for end-to-end pytest test generation and evaluation.
 
 ## Requirements
 
-- Python 3.13 or 3.14
+- Python 3.11 through 3.14 (the vision components need 3.11 through 3.13)
 - [`uv`](https://docs.astral.sh/uv/)
 - A Playwright-supported browser
 - A Google service account for resolving locators
@@ -31,7 +31,7 @@ Clone the repository and install the locked dependencies:
 ```sh
 git clone https://github.com/MedviJenka/cellenium-playwright.git
 cd cellenium-playwright
-uv sync --frozen
+uv sync --frozen --all-extras
 ```
 
 Install Chromium:
@@ -125,6 +125,14 @@ uv run --frozen pytest src/tests tests -v -n auto --dist loadscope
 ```
 
 `src/tests/test_google_search.py` exercises the live browser flow. The unit regressions in `tests/` cover screenshot persistence and direct worksheet selection without contacting external services.
+
+Every pytest run writes [Allure](https://allurereport.org/) results to `allure-results/`, and failed e2e tests attach a browser screenshot. View the report with the Allure CLI (requires Java):
+
+```sh
+npx allure-commandline@2.38.0 serve allure-results
+```
+
+Results accumulate between local runs, so delete `allure-results/` to start fresh. `--clean-alluredir` is not safe with `-n auto` because each xdist worker wipes the directory on startup. CI uploads a generated report per Python version as the `allure-report-py<version>` artifact; unzip it and run `npx allure-commandline@2.38.0 open <dir>` to view it.
 
 Run the blocking CI lint checks:
 

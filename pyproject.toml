@@ -1,12 +1,10 @@
 [project]
 name = "cellenium"
-version = "0.3.5"
+version = "0.4.2"
 description = "Playwright browser automation with a Google Sheets Page Object Model and CrewAI vision analysis"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 dependencies = [
-    "crewai",
-    "fastapi",
     "gspread",
     "importlib-metadata",
     "logfire",
@@ -14,11 +12,20 @@ dependencies = [
     "pillow",
     "playwright",
     "pydantic-settings",
+]
+
+# CrewAI pins openai<3, so the vision components are opt-in: `pip install "cellenium[vision]"`.
+# The floor makes resolvers report a conflict instead of silently falling back to an ancient CrewAI.
+[project.optional-dependencies]
+vision = [
+    "crewai>=1.15",
+    "fastapi",
     "uvicorn",
 ]
 
 [dependency-groups]
 dev = [
+    "allure-pytest>=2.16.2",
     "pytest>=9.1.1",
     "pytest-xdist>=3.8.0",
 ]
@@ -43,3 +50,4 @@ packages = ["src/cellenium"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+addopts = "--alluredir=allure-results"

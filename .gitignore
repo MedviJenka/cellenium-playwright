@@ -3,6 +3,8 @@
 !.claude
 !.env.example
 data/
+allure-results/
+allure-report/
 *.egg-info/
 dist/
 credentials.json
