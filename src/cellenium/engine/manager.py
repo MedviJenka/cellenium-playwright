@@ -5,10 +5,10 @@ Playwright ships and manages its own browser binaries (one-time setup:
 `playwright install chromium`) - unlike Selenium, there is no driver-manager
 download step to wire up here.
 """
+
 from typing import Optional
 from dataclasses import dataclass, field
 from playwright.sync_api import sync_playwright, Browser, BrowserContext, Page, Playwright
-from cellenium.settings import get_config
 
 
 @dataclass
@@ -33,8 +33,6 @@ class BrowserManager:
     page: Page = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        if self.headless is None:
-            self.headless = get_config().TEST_HEADLESS
         self.playwright = sync_playwright().start()
         launcher = getattr(self.playwright, self.browser_name)
         self.browser = launcher.launch(headless=self.headless)

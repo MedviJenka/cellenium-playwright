@@ -1,10 +1,8 @@
+import logfire
 from dataclasses import dataclass
 from functools import cached_property
-from typing import Literal
-
-import logfire
-
-from cellenium.settings import get_config
+from typing import Literal, Optional
+from cellenium.settings import Config
 
 LogLevel = Literal["info", "error", "debug", "warning", "fatal"]
 
@@ -16,13 +14,9 @@ class Logger:
 
     @cached_property
     def config(self):
-        # Configured on first log call so module-level loggers don't load settings at import time.
-        return logfire.configure(
-            token=get_config().LOGFIRE_TOKEN,
-            send_to_logfire="if-token-present",
-        )
+        return logfire.configure(token=Config.LOGFIRE_TOKEN, send_to_logfire="if-token-present")
 
-    def fire(self, message: str, level: LogLevel | None = 'info', **attributes: object) -> None:
+    def fire(self, message: str, level: Optional[LogLevel] = 'info', **attributes: object) -> None:
         with self.config.span(self.name):
             match level:
                 case "info":
